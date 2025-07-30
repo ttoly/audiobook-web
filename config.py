@@ -1,0 +1,4 @@
+GOOGLE_KEY_FILE = "invertible-hue-466321-e2-ebfc283b69da.json"
+LANGUAGE_CODE = "en-US"
+VOICE_GENDER = "NEUTRAL"
+AUDIO_FORMAT = "MP3"

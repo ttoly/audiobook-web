@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Upload Chapter – {{ title }}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    function toggleDarkMode() {
+      document.documentElement.classList.toggle('dark');
+    }
+  </script>
+</head>
+<body class="bg-gray-100 dark:bg-gray-900 text-gray-800 dark:text-gray-100 min-h-screen">
+  <div class="max-w-2xl mx-auto py-10 px-4">
+    <div class="flex justify-between items-center mb-6">
+      <h1 class="text-2xl font-bold">Upload Chapter to <span class="text-blue-600">{{ title }}</span></h1>
+      <button onclick="toggleDarkMode()" class="bg-gray-300 dark:bg-gray-700 px-4 py-2 rounded shadow text-sm">
+        Toggle Dark Mode
+      </button>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data" class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow space-y-4">
+      <div id="loading-message" class="hidden flex items-center justify-center gap-2 text-blue-600 font-medium mb-4">
+        <svg class="animate-spin h-5 w-5 text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+        </svg>
+        Uploading and generating audio... Please wait.
+      </div>
+      
+      <div>
+        <label class="block font-semibold mb-2">Select Images</label>
+        <input type="file" name="images" accept="image/*" multiple required class="w-full" />
+      </div>
+
+      <div>
+        <label class="block font-semibold mb-2">Speech Speed</label>
+        <input type="range" name="rate" min="0.5" max="2.0" step="0.1" value="1.0" class="w-full" />
+      </div>
+
+      <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded">
+        Upload Chapter
+      </button>
+
+    </form>
+  </div>
+</body>
+
+<script>
+  const form = document.querySelector("form");
+  const submitButton = form.querySelector("button[type='submit']");
+  const loadingText = document.getElementById("loading-message");
+
+  form.addEventListener("submit", () => {
+    submitButton.disabled = true;
+    submitButton.textContent = "Converting... ⏳";
+    loadingText.classList.remove("hidden");
+  });
+</script>
+
+</html>

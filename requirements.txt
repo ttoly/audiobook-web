@@ -1,0 +1,7 @@
+Flask
+easyocr
+numpy
+Pillow
+pydub
+nltk
+google-cloud-texttospeech
