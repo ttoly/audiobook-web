@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.mp3
+*.wav
+.env
+venv/
+static/audio/
+static/annotated/
+*.json
+

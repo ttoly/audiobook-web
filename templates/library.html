@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Audio Book Library</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 dark:bg-gray-900 text-gray-900 dark:text-white min-h-screen p-8">
+  <h1 class="text-3xl font-bold mb-6">Public Audio Book Library</h1>
+  <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+    {% for book in books %}
+      <a href="/library/{{ book.id }}" class="block p-4 bg-white dark:bg-gray-800 shadow rounded-lg hover:shadow-lg transition">
+        <img src="{{ book.cover }}" alt="{{ book.title }} cover" class="w-full h-48 object-cover rounded mb-4">
+        <h2 class="text-xl font-semibold">{{ book.title }}</h2>
+        <p class="text-sm text-gray-600 dark:text-gray-400">{{ book.description }}</p>
+      </a>
+    {% endfor %}
+  </div>
+</body>
+</html>

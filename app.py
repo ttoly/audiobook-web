@@ -6,6 +6,8 @@ from tts_utils import synthesize_speech
 from grammar_utils import correct_grammar
 import uuid
 import json
+import shutil
+from flask import request, redirect, url_for
 
 BASE_DIR = 'static/books'
 os.makedirs(BASE_DIR, exist_ok=True)
@@ -37,7 +39,7 @@ def index():
             annotated_image_paths.append(save_path)
             page_texts.append(text)
         
-        page_texts = [correct_grammar(p) for p in page_texts]
+        page_texts = [correct_grammar(p) for p in page_texts] 
 
         # TTS
         audio_path = synthesize_speech(page_texts, speaking_rate)
@@ -55,12 +57,19 @@ def index():
 def create_project():
     if request.method == 'POST':
         title = request.form['title']
+        author = request.form.get('author', '')
+        cover = request.files.get('cover_image')
+        
         book_id = str(uuid.uuid4())[:8]
-
         book_path = os.path.join(BASE_DIR, book_id)
         os.makedirs(os.path.join(book_path, 'annotated'), exist_ok=True)
         os.makedirs(os.path.join(book_path, 'audio'), exist_ok=True)
 
+        if cover and cover.filename:
+            cover_filename = 'cover.jpg'
+            cover_path = os.path.join(book_path, cover_filename)
+            cover.save(cover_path)
+            
         metadata = {
             'title': title,
             'chapters': [],
@@ -170,6 +179,47 @@ def generate_final_audio(book_id):
     final_audio.export(output_path, format="mp3")
 
     return redirect(url_for("view_project", book_id=book_id))
+
+@app.route("/upload_to_library/<book_id>", methods=["POST"])
+def upload_to_library(book_id):
+    source_dir = f"static/books/{book_id}"
+    target_dir = f"static/library/{book_id}"
+
+    # copy audio + optional cover
+    os.makedirs(target_dir, exist_ok=True)
+    shutil.copyfile(os.path.join(source_dir, "audiobook.mp3"), os.path.join(target_dir, "audiobook.mp3"))
+
+    cover_path = os.path.join(source_dir, "cover.jpg")
+    if os.path.exists(cover_path):
+        shutil.copyfile(cover_path, os.path.join(target_dir, "cover.jpg"))
+    else:
+        # fallback: default cover
+        shutil.copyfile("static/default_cover.jpg", os.path.join(target_dir, "cover.jpg"))
+
+    # update books.json
+    with open("books.json", "r") as f:
+        books = json.load(f)
+
+    if not any(book["id"] == book_id for book in books):
+        books.append({
+            "id": book_id,
+            "title": book_id.replace("_", " ").title(),
+            "description": "Uploaded from user project.",
+            "cover": f"/static/library/{book_id}/cover.jpg",
+            "audio": f"/static/library/{book_id}/audiobook.mp3"
+        })
+
+        with open("books.json", "w") as f:
+            json.dump(books, f, indent=2)
+
+    return redirect(url_for("library"))
+
+@app.route("/library")
+def library():
+    with open("books.json", "r") as f:
+        books = json.load(f)
+    return render_template("library.html", books=books)
+
 
 if __name__ == '__main__':
     app.run(debug=True, host='0.0.0.0', port=5002)
